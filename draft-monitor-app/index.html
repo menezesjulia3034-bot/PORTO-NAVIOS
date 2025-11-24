@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema profissional para monitoramento de calado de navios em tempo real">
+    <meta name="theme-color" content="#0A4D68">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Draft Monitor">
+    
+    <title>Site de Monitoramento de Calado</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/favicon.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Navegação -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <div class="navbar-logo">
+                    <span class="logo-icon">⚓</span>
+                    <span class="logo-text">Draft Monitor</span>
+                </div>
+                <button class="menu-toggle" id="menuToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#" data-page="home" class="nav-link active">Início</a></li>
+                    <li><a href="#" data-page="register" class="nav-link">Registrar Calado</a></li>
+                    <li><a href="#" data-page="ports" class="nav-link">Portos</a></li>
+                    <li><a href="#" data-page="reports" class="nav-link">Relatórios</a></li>
+                    <li><a href="#" data-page="gallery" class="nav-link">Galeria</a></li>
+                    <li><a href="#" data-page="about" class="nav-link">Sobre</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <!-- Página Inicial -->
+            <section id="home" class="page active">
+                <div class="hero">
+                    <div class="hero-content">
+                        <h1>Monitoramento de Calado em Tempo Real</h1>
+                        <p>Sistema profissional para gestão e análise de calado de navios</p>
+                        <button class="btn btn-primary" onclick="navigateTo('register')">Registrar Nova Medição</button>
+                    </div>
+                </div>
+
+                <div class="dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-info">
+                                <h3>Total de Medições</h3>
+                                <p class="stat-value" id="totalMeasurements">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">⚠️</div>
+                            <div class="stat-info">
+                                <h3>Alertas</h3>
+                                <p class="stat-value" id="alertCount">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🚢</div>
+                            <div class="stat-info">
+                                <h3>Navios Registrados</h3>
+                                <p class="stat-value" id="shipCount">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🏗️</div>
+                            <div class="stat-info">
+                                <h3>Portos Cadastrados</h3>
+                                <p class="stat-value" id="portCount">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-section">
+                        <h2>Últimas Medições</h2>
+                        <div class="measurements-list" id="recentMeasurements">
+                            <p class="empty-message">Nenhuma medição registrada ainda</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Página de Registro de Calado -->
+            <section id="register" class="page">
+                <div class="page-header">
+                    <h1>Registrar Medição de Calado</h1>
+                    <p>Preencha os dados da medição do navio</p>
+                </div>
+
+                <div class="form-container">
+                    <form id="draftForm" class="form">
+                        <div class="form-group">
+                            <label for="shipName">Nome do Navio *</label>
+                            <input type="text" id="shipName" name="shipName" required placeholder="Ex: MV Oceano">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="portSelect">Porto *</label>
+                            <select id="portSelect" name="port" required>
+                                <option value="">Selecione um porto</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="draftFore">Calado de Proa (m) *</label>
+                                <input type="number" id="draftFore" name="draftFore" step="0.01" required placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="draftMid">Calado do Meio (m) *</label>
+                                <input type="number" id="draftMid" name="draftMid" step="0.01" required placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="draftAft">Calado de Popa (m) *</label>
+                                <input type="number" id="draftAft" name="draftAft" step="0.01" required placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="measureDate">Data *</label>
+                                <input type="date" id="measureDate" name="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="measureTime">Hora *</label>
+                                <input type="time" id="measureTime" name="time" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="observations">Observações</label>
+                            <textarea id="observations" name="observations" rows="4" placeholder="Observações adicionais sobre a medição..."></textarea>
+                        </div>
+
+                        <div class="comparison-result" id="comparisonResult" style="display: none;">
+                            <h3>Resultado da Comparação</h3>
+                            <div id="comparisonContent"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Registrar Medição</button>
+                            <button type="reset" class="btn btn-secondary">Limpar</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Página de Gestão de Portos -->
+            <section id="ports" class="page">
+                <div class="page-header">
+                    <h1>Gestão de Portos</h1>
+                    <button class="btn btn-primary" onclick="openPortModal()">+ Adicionar Porto</button>
+                </div>
+
+                <div class="ports-grid" id="portsGrid">
+                    <p class="empty-message">Nenhum porto cadastrado</p>
+                </div>
+
+                <!-- Modal para Adicionar/Editar Porto -->
+                <div id="portModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close" onclick="closePortModal()">&times;</span>
+                        <h2 id="modalTitle">Adicionar Porto</h2>
+                        <form id="portForm" class="form">
+                            <div class="form-group">
+                                <label for="portName">Nome do Porto *</label>
+                                <input type="text" id="portName" name="name" required placeholder="Ex: Porto de Santos">
+                            </div>
+                            <div class="form-group">
+                                <label for="portLocation">Localização *</label>
+                                <input type="text" id="portLocation" name="location" required placeholder="Ex: São Paulo, SP">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="portDepth">Profundidade (m) *</label>
+                                    <input type="number" id="portDepth" name="depth" step="0.1" required placeholder="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="portMaxDraft">Calado Máximo (m) *</label>
+                                    <input type="number" id="portMaxDraft" name="maxDraft" step="0.1" required placeholder="0.0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="portTide">Maré Média (m) *</label>
+                                <input type="number" id="portTide" name="averageTide" step="0.1" required placeholder="0.0">
+                            </div>
+                            <div class="form-group">
+                                <label for="portCoordinates">Coordenadas (Lat, Long) *</label>
+                                <input type="text" id="portCoordinates" name="coordinates" required placeholder="Ex: -23.9505, -46.2646">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Salvar Porto</button>
+                                <button type="button" class="btn btn-secondary" onclick="closePortModal()">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Página de Relatórios -->
+            <section id="reports" class="page">
+                <div class="page-header">
+                    <h1>Relatórios e Histórico</h1>
+                </div>
+
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="filterShip">Filtrar por Navio:</label>
+                        <input type="text" id="filterShip" placeholder="Nome do navio...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterPort">Filtrar por Porto:</label>
+                        <select id="filterPort">
+                            <option value="">Todos os portos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterStatus">Filtrar por Status:</label>
+                        <select id="filterStatus">
+                            <option value="">Todos os status</option>
+                            <option value="ok">OK</option>
+                            <option value="warning">Aviso</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" onclick="clearFilters()">Limpar Filtros</button>
+                </div>
+
+                <div class="reports-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Navio</th>
+                                <th>Porto</th>
+                                <th>Proa (m)</th>
+                                <th>Meio (m)</th>
+                                <th>Popa (m)</th>
+                                <th>Máximo (m)</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            <tr>
+                                <td colspan="9" class="empty-message">Nenhuma medição registrada</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="reports-stats">
+                    <h2>Estatísticas</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Total de Medições</h3>
+                            <p class="stat-value" id="reportsTotalMeasurements">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Medições OK</h3>
+                            <p class="stat-value" id="reportsOkCount">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Medições com Aviso</h3>
+                            <p class="stat-value" id="reportsWarningCount">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Taxa de Conformidade</h3>
+                            <p class="stat-value" id="reportsComplianceRate">0%</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Página de Galeria -->
+            <section id="gallery" class="page">
+                <div class="page-header">
+                    <h1>Galeria de Mídia</h1>
+                    <button class="btn btn-primary" onclick="openUploadModal()">+ Upload de Mídia</button>
+                </div>
+
+                <div class="gallery-grid" id="galleryGrid">
+                    <p class="empty-message">Nenhuma mídia enviada ainda</p>
+                </div>
+
+                <!-- Modal para Upload -->
+                <div id="uploadModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeUploadModal()">&times;</span>
+                        <h2>Upload de Mídia</h2>
+                        <form id="uploadForm" class="form">
+                            <div class="form-group">
+                                <label for="mediaTitle">Título *</label>
+                                <input type="text" id="mediaTitle" name="title" required placeholder="Ex: Medição do MV Oceano">
+                            </div>
+                            <div class="form-group">
+                                <label for="mediaShip">Navio Relacionado *</label>
+                                <input type="text" id="mediaShip" name="ship" required placeholder="Nome do navio">
+                            </div>
+                            <div class="form-group">
+                                <label for="mediaFile">Arquivo (Foto/Vídeo) *</label>
+                                <input type="file" id="mediaFile" name="file" accept="image/*,video/*" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="mediaDescription">Descrição</label>
+                                <textarea id="mediaDescription" name="description" rows="3" placeholder="Descrição da mídia..."></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Enviar</button>
+                                <button type="button" class="btn btn-secondary" onclick="closeUploadModal()">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Modal de Visualização -->
+                <div id="viewModal" class="modal">
+                    <div class="modal-content modal-view">
+                        <span class="close" onclick="closeViewModal()">&times;</span>
+                        <div id="viewContent"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Página Sobre -->
+            <section id="about" class="page">
+                <div class="page-header">
+                    <h1>Sobre o Sistema</h1>
+                </div>
+
+                <div class="about-content">
+                    <div class="about-section">
+                        <h2>O que é Calado?</h2>
+                        <p>Calado é a profundidade vertical da parte submersa de um navio, medida a partir da quilha até a linha d'água. É um parâmetro crítico para a navegação segura, pois determina se um navio pode navegar em águas específicas sem encalhar.</p>
+                    </div>
+
+                    <div class="about-section">
+                        <h2>Funcionalidades Principais</h2>
+                        <ul class="features-list">
+                            <li>📊 Dashboard com estatísticas em tempo real</li>
+                            <li>⚓ Registro de medições de calado com comparação automática</li>
+                            <li>🏗️ Gestão completa de portos e seus limites</li>
+                            <li>📈 Relatórios detalhados com filtros avançados</li>
+                            <li>📸 Galeria de mídia para documentação</li>
+                            <li>📱 Aplicativo instalável (PWA) para mobile e desktop</li>
+                            <li>💾 Armazenamento local seguro de dados</li>
+                        </ul>
+                    </div>
+
+                    <div class="about-section">
+                        <h2>Tecnologias Utilizadas</h2>
+                        <div class="tech-stack">
+                            <div class="tech-item">
+                                <span class="tech-icon">🌐</span>
+                                <span>HTML5</span>
+                            </div>
+                            <div class="tech-item">
+                                <span class="tech-icon">🎨</span>
+                                <span>CSS3</span>
+                            </div>
+                            <div class="tech-item">
+                                <span class="tech-icon">⚙️</span>
+                                <span>JavaScript ES6+</span>
+                            </div>
+                            <div class="tech-item">
+                                <span class="tech-icon">💾</span>
+                                <span>LocalStorage</span>
+                            </div>
+                            <div class="tech-item">
+                                <span class="tech-icon">📱</span>
+                                <span>PWA</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="about-section">
+                        <h2>Versão</h2>
+                        <p>Draft Monitor v1.0.0</p>
+                        <p class="small-text">© 2024 - Sistema de Monitoramento de Calado</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Rodapé -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2024 Draft Monitor. Todos os direitos reservados.</p>
+                <p>Sistema profissional para monitoramento de calado de navios</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

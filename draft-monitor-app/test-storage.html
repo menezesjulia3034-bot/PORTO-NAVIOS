@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Storage - Draft Monitor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0A4D68;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            border-left: 4px solid #088395;
+            background-color: #f9f9f9;
+        }
+        button {
+            background-color: #0A4D68;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #088395;
+        }
+        pre {
+            background-color: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #0A4D68;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Teste de Storage - Draft Monitor</h1>
+        
+        <div class="section">
+            <h2>📊 Status do LocalStorage</h2>
+            <button onclick="testStorage()">Testar Storage</button>
+            <button onclick="clearAllData()">Limpar Tudo</button>
+            <button onclick="reloadPage()">Recarregar Página</button>
+            <div id="storageStatus"></div>
+        </div>
+
+        <div class="section">
+            <h2>🏗️ Portos</h2>
+            <button onclick="listPorts()">Listar Portos</button>
+            <button onclick="addTestPort()">Adicionar Porto Teste</button>
+            <div id="portsList"></div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Medições</h2>
+            <button onclick="listMeasurements()">Listar Medições</button>
+            <button onclick="addTestMeasurement()">Adicionar Medição Teste</button>
+            <div id="measurementsList"></div>
+        </div>
+
+        <div class="section">
+            <h2>🔍 Console Log</h2>
+            <p>Abra o Console do Navegador (F12) para ver os logs detalhados</p>
+            <button onclick="testNavigation()">Testar Navegação</button>
+            <div id="consoleOutput"></div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        console.log('🧪 Página de teste carregada');
+
+        function testStorage() {
+            console.log('🧪 Testando localStorage...');
+            const output = document.getElementById('storageStatus');
+            
+            try {
+                // Testar escrita
+                localStorage.setItem('test', 'value');
+                const value = localStorage.getItem('test');
+                localStorage.removeItem('test');
+                
+                if (value === 'value') {
+                    output.innerHTML = '<p class="success">✅ LocalStorage funcionando corretamente</p>';
+                    console.log('✅ LocalStorage OK');
+                } else {
+                    output.innerHTML = '<p class="error">❌ LocalStorage não funcionando</p>';
+                    console.error('❌ LocalStorage falhou');
+                }
+            } catch (e) {
+                output.innerHTML = '<p class="error">❌ Erro: ' + e.message + '</p>';
+                console.error('❌ Erro:', e);
+            }
+
+            // Mostrar tamanho
+            const size = getStorageSize();
+            output.innerHTML += '<p>Tamanho usado: ' + size + '</p>';
+            console.log('📊 Tamanho do storage:', size);
+        }
+
+        function getStorageSize() {
+            let total = 0;
+            for (let key in localStorage) {
+                if (localStorage.hasOwnProperty(key)) {
+                    total += localStorage[key].length + key.length;
+                }
+            }
+            return (total / 1024).toFixed(2) + ' KB';
+        }
+
+        function listPorts() {
+            console.log('🏗️ Listando portos...');
+            const ports = PortsStorage.getAll();
+            const output = document.getElementById('portsList');
+            
+            if (ports.length === 0) {
+                output.innerHTML = '<p class="error">Nenhum porto encontrado</p>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>ID</th><th>Nome</th><th>Local</th><th>Profundidade</th><th>Calado Máx</th><th>Maré</th></tr></thead><tbody>';
+            ports.forEach(p => {
+                html += `<tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.location}</td>
+                    <td>${p.depth}m</td>
+                    <td>${p.maxDraft}m</td>
+                    <td>${p.averageTide}m</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            output.innerHTML = html;
+            console.log('✅ Portos listados:', ports);
+        }
+
+        function addTestPort() {
+            console.log('➕ Adicionando porto teste...');
+            const testPort = {
+                name: 'Porto Teste ' + new Date().getTime(),
+                location: 'Cidade Teste, Estado',
+                depth: 12.5,
+                maxDraft: 11.0,
+                averageTide: 1.2,
+                coordinates: '-23.5505, -46.6333'
+            };
+
+            PortsStorage.add(testPort);
+            console.log('✅ Porto teste adicionado');
+            listPorts();
+        }
+
+        function listMeasurements() {
+            console.log('📊 Listando medições...');
+            const measurements = MeasurementsStorage.getAll();
+            const output = document.getElementById('measurementsList');
+            
+            if (measurements.length === 0) {
+                output.innerHTML = '<p class="error">Nenhuma medição encontrada</p>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>ID</th><th>Navio</th><th>Porto</th><th>Proa</th><th>Meio</th><th>Popa</th><th>Status</th></tr></thead><tbody>';
+            measurements.forEach(m => {
+                html += `<tr>
+                    <td>${m.id}</td>
+                    <td>${m.shipName}</td>
+                    <td>${m.port}</td>
+                    <td>${m.draftFore}m</td>
+                    <td>${m.draftMid}m</td>
+                    <td>${m.draftAft}m</td>
+                    <td>${m.status}</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            output.innerHTML = html;
+            console.log('✅ Medições listadas:', measurements);
+        }
+
+        function addTestMeasurement() {
+            console.log('➕ Adicionando medição teste...');
+            const ports = PortsStorage.getAll();
+            if (ports.length === 0) {
+                alert('Adicione um porto primeiro!');
+                return;
+            }
+
+            const testMeasurement = {
+                shipName: 'Navio Teste ' + new Date().getTime(),
+                port: ports[0].name,
+                draftFore: 8.5,
+                draftMid: 8.7,
+                draftAft: 8.6,
+                maxAllowed: ports[0].maxDraft,
+                status: 'ok',
+                date: new Date().toISOString().split('T')[0],
+                time: new Date().toTimeString().slice(0, 5),
+                observations: 'Medição de teste'
+            };
+
+            MeasurementsStorage.add(testMeasurement);
+            console.log('✅ Medição teste adicionada');
+            listMeasurements();
+        }
+
+        function clearAllData() {
+            if (confirm('Tem certeza que deseja limpar TODOS os dados?')) {
+                localStorage.clear();
+                console.log('🗑️ Todos os dados foram limpiados');
+                alert('Dados limpiados! Recarregue a página.');
+            }
+        }
+
+        function reloadPage() {
+            location.reload();
+        }
+
+        function testNavigation() {
+            console.log('🔗 Testando navegação...');
+            console.log('✅ Abra o Console (F12) para ver os logs');
+            alert('Abra o Console (F12) para ver os logs de navegação');
+        }
+
+        // Executar teste ao carregar
+        window.addEventListener('load', () => {
+            console.log('✅ Página de teste carregada');
+            testStorage();
+            listPorts();
+            listMeasurements();
+        });
+    </script>
+</body>
+</html>

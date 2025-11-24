@@ -1,0 +1,34 @@
+{
+  "name": "draft-monitor-app",
+  "version": "1.0.0",
+  "description": "Sistema profissional para monitoramento de calado de navios em tempo real",
+  "type": "module",
+  "main": "index.html",
+  "scripts": {
+    "dev": "http-server -p 8000 -o",
+    "serve": "http-server -p 8000",
+    "build": "echo 'Projeto estático - não requer build'",
+    "preview": "http-server -p 8000"
+  },
+  "keywords": [
+    "draft",
+    "calado",
+    "navios",
+    "monitoramento",
+    "pwa",
+    "aplicativo"
+  ],
+  "author": "Draft Monitor Team",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/seu-usuario/draft-monitor-app"
+  },
+  "bugs": {
+    "url": "https://github.com/seu-usuario/draft-monitor-app/issues"
+  },
+  "homepage": "https://github.com/seu-usuario/draft-monitor-app#readme"
+}
